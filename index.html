@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crypto chart reading - candlestick, indicators, support resistance</title>
+  <link rel="icon" type="image/png" href="./favicon.ico"> 
+  <style id="mcp-host-variables">:root {
+  --color-background-primary: light-dark(rgba(255, 255, 255, 1), rgba(48, 48, 46, 1));
+  --color-background-secondary: light-dark(rgba(245, 244, 237, 1), rgba(38, 38, 36, 1));
+  --color-background-tertiary: light-dark(rgba(250, 249, 245, 1), rgba(20, 20, 19, 1));
+  --color-background-inverse: light-dark(rgba(20, 20, 19, 1), rgba(250, 249, 245, 1));
+  --color-background-ghost: light-dark(rgba(255, 255, 255, 0), rgba(48, 48, 46, 0));
+  --color-background-info: light-dark(rgba(214, 228, 246, 1), rgba(37, 62, 95, 1));
+  --color-background-danger: light-dark(rgba(247, 236, 236, 1), rgba(96, 42, 40, 1));
+  --color-background-success: light-dark(rgba(233, 241, 220, 1), rgba(27, 70, 20, 1));
+  --color-background-warning: light-dark(rgba(246, 238, 223, 1), rgba(72, 58, 15, 1));
+  --color-background-disabled: light-dark(rgba(255, 255, 255, 0.5), rgba(48, 48, 46, 0.5));
+  --color-text-primary: light-dark(rgba(20, 20, 19, 1), rgba(250, 249, 245, 1));
+  --color-text-secondary: light-dark(rgba(61, 61, 58, 1), rgba(194, 192, 182, 1));
+  --color-text-tertiary: light-dark(rgba(115, 114, 108, 1), rgba(156, 154, 146, 1));
+  --color-text-inverse: light-dark(rgba(255, 255, 255, 1), rgba(20, 20, 19, 1));
+  --color-text-info: light-dark(rgba(50, 102, 173, 1), rgba(128, 170, 221, 1));
+  --color-text-danger: light-dark(rgba(127, 44, 40, 1), rgba(238, 136, 132, 1));
+  --color-text-success: light-dark(rgba(38, 91, 25, 1), rgba(122, 185, 72, 1));
+  --color-text-warning: light-dark(rgba(90, 72, 21, 1), rgba(209, 160, 65, 1));
+  --color-text-disabled: light-dark(rgba(20, 20, 19, 0.5), rgba(250, 249, 245, 0.5));
+  --color-text-ghost: light-dark(rgba(115, 114, 108, 0.5), rgba(156, 154, 146, 0.5));
+  --color-border-primary: light-dark(rgba(31, 30, 29, 0.4), rgba(222, 220, 209, 0.4));
+  --color-border-secondary: light-dark(rgba(31, 30, 29, 0.3), rgba(222, 220, 209, 0.3));
+  --color-border-tertiary: light-dark(rgba(31, 30, 29, 0.15), rgba(222, 220, 209, 0.15));
+  --color-border-inverse: light-dark(rgba(255, 255, 255, 0.3), rgba(20, 20, 19, 0.15));
+  --color-border-ghost: light-dark(rgba(31, 30, 29, 0), rgba(222, 220, 209, 0));
+  --color-border-info: light-dark(rgba(70, 130, 213, 1), rgba(70, 130, 213, 1));
+  --color-border-danger: light-dark(rgba(167, 61, 57, 1), rgba(205, 92, 88, 1));
+  --color-border-success: light-dark(rgba(67, 116, 38, 1), rgba(89, 145, 48, 1));
+  --color-border-warning: light-dark(rgba(128, 92, 31, 1), rgba(168, 120, 41, 1));
+  --color-border-disabled: light-dark(rgba(31, 30, 29, 0.1), rgba(222, 220, 209, 0.1));
+  --color-ring-primary: light-dark(rgba(20, 20, 19, 0.7), rgba(250, 249, 245, 0.7));
+  --color-ring-secondary: light-dark(rgba(61, 61, 58, 0.7), rgba(194, 192, 182, 0.7));
+  --color-ring-inverse: light-dark(rgba(255, 255, 255, 0.7), rgba(20, 20, 19, 0.7));
+  --color-ring-info: light-dark(rgba(50, 102, 173, 0.5), rgba(128, 170, 221, 0.5));
+  --color-ring-danger: light-dark(rgba(167, 61, 57, 0.5), rgba(205, 92, 88, 0.5));
+  --color-ring-success: light-dark(rgba(67, 116, 38, 0.5), rgba(89, 145, 48, 0.5));
+  --color-ring-warning: light-dark(rgba(128, 92, 31, 0.5), rgba(168, 120, 41, 0.5));
+  --font-sans: Anthropic Sans, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-text-xs-size: 12px;
+  --font-text-sm-size: 14px;
+  --font-text-md-size: 16px;
+  --font-text-lg-size: 20px;
+  --font-heading-xs-size: 12px;
+  --font-heading-sm-size: 14px;
+  --font-heading-md-size: 16px;
+  --font-heading-lg-size: 20px;
+  --font-heading-xl-size: 24px;
+  --font-heading-2xl-size: 28px;
+  --font-heading-3xl-size: 36px;
+  --font-text-xs-line-height: 1.4;
+  --font-text-sm-line-height: 1.4;
+  --font-text-md-line-height: 1.4;
+  --font-text-lg-line-height: 1.25;
+  --font-heading-xs-line-height: 1.4;
+  --font-heading-sm-line-height: 1.4;
+  --font-heading-md-line-height: 1.4;
+  --font-heading-lg-line-height: 1.25;
+  --font-heading-xl-line-height: 1.25;
+  --font-heading-2xl-line-height: 1.1;
+  --font-heading-3xl-line-height: 1;
+  --border-radius-xs: 4px;
+  --border-radius-sm: 6px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 10px;
+  --border-radius-xl: 12px;
+  --border-radius-full: 9999px;
+  --border-width-regular: 0.5px;
+  --shadow-hairline: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+}</style>
+
+<style>
+*{box-sizing:border-box}
+.sr-only{background:#EAF3DE;color:#3B6D11;}
+.sec{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem}
+.row-db{display:flex;gap:12px;align-items:flex-start;margin-bottom:13px}
+.ib{min-width:36px;height:36px;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ib-g{background:#EAF3DE;color:#3B6D11}
+.ib-r{background:#FCEBEB;color:#A32D2D}
+.ib-a{background:#FAEEDA;color:#854F0B}
+.ib-p{background:#EEEDFE;color:#534AB7}
+.ib-b{background:#E6F1FB;color:#185FA5}
+.ib-t{background:#E1F5EE;color:#0F6E56}
+.rtitle{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px}
+.rsub{font-size:13px;color:var(--color-text-secondary);line-height:1.6}
+.ex{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:7px 11px;font-size:12px;color:var(--color-text-secondary);margin-top:6px}
+h3{font-size:15px;font-weight:500;color:var(--color-text-primary);margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:8px}
+.mc{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px}
+.mc-title{font-weight:500;font-size:13px;color:var(--color-text-primary);margin-bottom:4px}
+.mc-sub{color:var(--color-text-secondary);font-size:12px;line-height:1.5}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:var(--border-radius-md);margin-bottom:5px}
+.tag-g{background:#EAF3DE;color:#3B6D11}
+.tag-r{background:#FCEBEB;color:#A32D2D}
+.tag-a{background:#FAEEDA;color:#854F0B}
+.tag-p{background:#EEEDFE;color:#3C3489}
+.tag-b{background:#E6F1FB;color:#185FA5}
+/* Candle SVG cards */
+.candle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-top:10px}
+.candle-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 8px;text-align:center}
+.candle-label{font-size:12px;font-weight:500;color:var(--color-text-primary);margin-top:6px}
+.candle-signal{font-size:11px;margin-top:3px}
+.sig-g{color:#3B6D11}
+.sig-r{color:#A32D2D}
+.timeframe-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.timeframe-table th{text-align:left;padding:7px 10px;background:var(--color-background-secondary);color:var(--color-text-secondary);font-weight:500;font-size:12px}
+.timeframe-table td{padding:7px 10px;border-top:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:top}
+.timeframe-table tr:last-child td{border-bottom:none}
+</style>
+   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+<body>
+  <div class="container">
+<h2 class="sr-only">Crypto chart reading - candlestick, indicators, support resistance</h2>
+<p style="font-size:15px;font-weight:500;color:var(--color-text-primary);padding-top:1rem;margin-bottom:1rem">📊 Chart Reading — સંપૂર્ણ Guide Beginners માટે</p>
+
+<!-- SECTION 1: CANDLESTICK -->
+<div class="sec">
+  <h3>🕯️ 1. Candlestick — Chart ની ભાષા</h3>
+  <div class="row-db">
+    <div class="ib ib-a"><span>?</span></div>
+    <div>
+      <div class="rtitle">Candle શું show કરે?</div>
+      <div class="rsub">દરેક candle = Open, High, Low, Close price. Body = Open to Close. Wick = High/Low extreme. Green candle = buyers strong. Red candle = sellers strong.</div>
+    </div>
+  </div>
+
+  <!-- SVG Candle diagram -->
+  <svg viewBox="0 0 340 130" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:340px;display:block;margin:0 auto 10px">
+    <!-- Green candle -->
+    <line x1="60" y1="15" x2="60" y2="40" stroke="#3B6D11" stroke-width="2"/>
+    <rect x="45" y="40" width="30" height="55" rx="3" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.5"/>
+    <line x1="60" y1="95" x2="60" y2="115" stroke="#3B6D11" stroke-width="2"/>
+    <text x="60" y="128" text-anchor="middle" font-size="11" fill="#3B6D11" font-weight="500">Bullish</text>
+    <text x="95" y="23" font-size="10" fill="#3B6D11">← High (Wick)</text>
+    <text x="95" y="48" font-size="10" fill="#3B6D11">← Close</text>
+    <text x="95" y="88" font-size="10" fill="#3B6D11">← Open</text>
+    <text x="95" y="113" font-size="10" fill="#3B6D11">← Low (Wick)</text>
+    <!-- Red candle -->
+    <line x1="230" y1="15" x2="230" y2="38" stroke="#A32D2D" stroke-width="2"/>
+    <rect x="215" y="38" width="30" height="55" rx="3" fill="#FCEBEB" stroke="#A32D2D" stroke-width="1.5"/>
+    <line x1="230" y1="93" x2="230" y2="115" stroke="#A32D2D" stroke-width="2"/>
+    <text x="230" y="128" text-anchor="middle" font-size="11" fill="#A32D2D" font-weight="500">Bearish</text>
+    <text x="250" y="23" font-size="10" fill="#A32D2D">High →</text>
+    <text x="250" y="48" font-size="10" fill="#A32D2D">Open →</text>
+    <text x="250" y="88" font-size="10" fill="#A32D2D">Close →</text>
+    <text x="250" y="113" font-size="10" fill="#A32D2D">Low →</text>
+  </svg>
+
+  <div class="candle-grid">
+    <div class="candle-card">
+      <svg viewBox="0 0 40 70" width="36" height="63">
+        <line x1="20" y1="2" x2="20" y2="15" stroke="#3B6D11" stroke-width="2"/>
+        <rect x="8" y="15" width="24" height="40" rx="2" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.5"/>
+        <line x1="20" y1="55" x2="20" y2="68" stroke="#3B6D11" stroke-width="2"/>
+      </svg>
+      <div class="candle-label">Marubozu</div>
+      <div class="candle-signal sig-g">Strong Bullish</div>
+    </div>
+    <div class="candle-card">
+      <svg viewBox="0 0 40 70" width="36" height="63">
+        <line x1="20" y1="2" x2="20" y2="15" stroke="#A32D2D" stroke-width="2"/>
+        <rect x="8" y="15" width="24" height="40" rx="2" fill="#FCEBEB" stroke="#A32D2D" stroke-width="1.5"/>
+        <line x1="20" y1="55" x2="20" y2="68" stroke="#A32D2D" stroke-width="2"/>
+      </svg>
+      <div class="candle-label">Marubozu</div>
+      <div class="candle-signal sig-r">Strong Bearish</div>
+    </div>
+    <div class="candle-card">
+      <svg viewBox="0 0 40 70" width="36" height="63">
+        <line x1="20" y1="5" x2="20" y2="22" stroke="#3B6D11" stroke-width="2"/>
+        <rect x="10" y="22" width="20" height="10" rx="2" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.5"/>
+        <line x1="20" y1="32" x2="20" y2="65" stroke="#3B6D11" stroke-width="2"/>
+      </svg>
+      <div class="candle-label">Hammer</div>
+      <div class="candle-signal sig-g">Reversal ↑</div>
+    </div>
+    <div class="candle-card">
+      <svg viewBox="0 0 40 70" width="36" height="63">
+        <line x1="20" y1="5" x2="20" y2="38" stroke="#A32D2D" stroke-width="2"/>
+        <rect x="10" y="38" width="20" height="10" rx="2" fill="#FCEBEB" stroke="#A32D2D" stroke-width="1.5"/>
+        <line x1="20" y1="48" x2="20" y2="65" stroke="#A32D2D" stroke-width="2"/>
+      </svg>
+      <div class="candle-label">Shooting Star</div>
+      <div class="candle-signal sig-r">Reversal ↓</div>
+    </div>
+    <div class="candle-card">
+      <svg viewBox="0 0 40 70" width="36" height="63">
+        <line x1="20" y1="5" x2="20" y2="30" stroke="#888" stroke-width="2"/>
+        <rect x="8" y="30" width="24" height="10" rx="2" fill="var(--color-background-secondary)" stroke="#888" stroke-width="1.5"/>
+        <line x1="20" y1="40" x2="20" y2="65" stroke="#888" stroke-width="2"/>
+      </svg>
+      <div class="candle-label">Doji</div>
+      <div class="candle-signal" style="color:#854F0B">Indecision</div>
+    </div>
+    <div class="candle-card">
+      <svg viewBox="0 0 40 70" width="36" height="63">
+        <rect x="8" y="10" width="24" height="25" rx="2" fill="#FCEBEB" stroke="#A32D2D" stroke-width="1.5"/>
+        <rect x="8" y="35" width="24" height="25" rx="2" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.5"/>
+      </svg>
+      <div class="candle-label">Engulfing</div>
+      <div class="candle-signal sig-g">Reversal ↑</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2: SUPPORT RESISTANCE -->
+<div class="sec">
+  <h3>📐 2. Support & Resistance — Chart ની દીવાલ</h3>
+  <div class="row-db">
+    <div class="ib ib-g"><span>S</span></div>
+    <div>
+      <div class="rtitle">Support Zone</div>
+      <div class="rsub">Price વારંવાર જ્યાંથી ઉછળ્યો. Buyers strong. Long entry consider. Support break = Strong sell signal.</div>
+      <div class="ex">Identify: Chart પર 3+ times price bounce થઈ = strong support.</div>
+    </div>
+  </div>
+  <div class="row-db">
+    <div class="ib ib-r"><span>R</span></div>
+    <div>
+      <div class="rtitle">Resistance Zone</div>
+      <div class="rsub">Price વારંવાર જ્યાં અટક્યો. Sellers strong. Short entry consider. Resistance break = Strong buy signal.</div>
+      <div class="ex">Breakout confirm: Candle resistance ઉપર close + high volume = real breakout.</div>
+    </div>
+  </div>
+  <div class="row-db">
+    <div class="ib ib-a"><span>↕</span></div>
+    <div>
+      <div class="rtitle">Role Reversal</div>
+      <div class="rsub">Support break = new Resistance. Resistance break = new Support. Important concept — retests observe કરો.</div>
+      <div class="ex">Price ₹100 support break → ₹100 now resistance. Price retest at ₹100 = short entry.</div>
+    </div>
+  </div>
+
+  <!-- S/R visual -->
+  <svg viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:420px;display:block;margin:8px auto 0">
+    <defs>
+      <marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#3B6D11"/>
+      </marker>
+      <marker id="ad" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#A32D2D"/>
+      </marker>
+    </defs>
+    <!-- Resistance line -->
+    <line x1="10" y1="30" x2="310" y2="30" stroke="#A32D2D" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <text x="12" y="24" font-size="10" fill="#A32D2D" font-weight="500">Resistance ₹110</text>
+    <!-- Support line -->
+    <line x1="10" y1="100" x2="310" y2="100" stroke="#3B6D11" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <text x="12" y="115" font-size="10" fill="#3B6D11" font-weight="500">Support ₹90</text>
+    <!-- Price line bouncing -->
+    <polyline points="10,80 50,60 80,95 120,50 155,90 195,40 230,85 260,35 290,75" fill="none" stroke="#534AB7" stroke-width="2"/>
+    <!-- Bounce arrows -->
+    <line x1="80" y1="95" x2="80" y2="108" stroke="#3B6D11" stroke-width="1.5" marker-end="url(#ah)"/>
+    <line x1="155" y1="90" x2="155" y2="108" stroke="#3B6D11" stroke-width="1.5" marker-end="url(#ah)"/>
+    <line x1="120" y1="50" x2="120" y2="32" stroke="#A32D2D" stroke-width="1.5" marker-end="url(#ad)"/>
+    <line x1="195" y1="40" x2="195" y2="32" stroke="#A32D2D" stroke-width="1.5" marker-end="url(#ad)"/>
+  </svg>
+</div>
+
+<!-- SECTION 3: INDICATORS -->
+<div class="sec">
+  <h3>📈 3. Key Indicators — 3 જ Enough છે</h3>
+
+  <div class="row-db">
+    <div class="ib ib-p"><span>RSI</span></div>
+    <div>
+      <div class="rtitle">RSI — Relative Strength Index</div>
+      <div class="rsub">0–100 scale. Overbought/Oversold show કરે. Divergence = powerful signal.</div>
+      <div class="ex">
+        RSI &lt;30 = Oversold → Long consider<br>
+        RSI &gt;70 = Overbought → Short consider<br>
+        RSI Divergence: Price high + RSI low = Bearish. Price low + RSI high = Bullish.
+      </div>
+    </div>
+  </div>
+
+  <div class="row-db">
+    <div class="ib ib-b"><span>EMA</span></div>
+    <div>
+      <div class="rtitle">EMA 20 & EMA 50 — Trend Filter</div>
+      <div class="rsub">EMA 20 > EMA 50 = Uptrend = Long only. EMA 20 &lt; EMA 50 = Downtrend = Short only. EMA crossover = trend change signal.</div>
+      <div class="ex">
+        Golden Cross: EMA 20 ઉપર cross EMA 50 = Buy signal<br>
+        Death Cross: EMA 20 નીચે cross EMA 50 = Sell signal
+      </div>
+    </div>
+  </div>
+
+  <div class="row-db">
+    <div class="ib ib-t"><span>VOL</span></div>
+    <div>
+      <div class="rtitle">Volume — Confirmation Tool</div>
+      <div class="rsub">High Volume = Strong move. Low Volume = Weak/Fake move. Breakout + High Volume = Real breakout. Breakout + Low Volume = Trap.</div>
+      <div class="ex">
+        Price pump + Low volume = Fake pump, avoid<br>
+        Price break support + High volume = Strong sell signal
+      </div>
+    </div>
+  </div>
+
+  <!-- EMA visual -->
+  <svg viewBox="0 0 320 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:420px;display:block;margin:8px auto 0">
+    <!-- EMA 50 -->
+    <polyline points="10,80 60,72 110,65 160,55 210,48 260,42 310,38" fill="none" stroke="#185FA5" stroke-width="2"/>
+    <text x="265" y="35" font-size="10" fill="#185FA5">EMA 50</text>
+    <!-- EMA 20 -->
+    <polyline points="10,85 60,68 110,55 160,42 210,35 260,28 310,22" fill="none" stroke="#3B6D11" stroke-width="2"/>
+    <text x="265" y="20" font-size="10" fill="#3B6D11">EMA 20</text>
+    <!-- Price -->
+    <polyline points="10,88 40,75 70,60 100,50 130,40 160,32 190,28 220,22 250,18 280,14 310,10" fill="none" stroke="#534AB7" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <text x="12" y="98" font-size="10" fill="#534AB7">Price (Uptrend)</text>
+    <!-- Cross point -->
+    <circle cx="85" cy="57" r="5" fill="none" stroke="#E9A020" stroke-width="1.5"/>
+    <text x="90" y="72" font-size="10" fill="#854F0B">Golden Cross</text>
+  </svg>
+</div>
+
+<!-- SECTION 4: TIMEFRAMES -->
+<div class="sec">
+  <h3>⏱️ 4. Timeframe — ક્યારે ક્યો Chart જોવો?</h3>
+  <table class="timeframe-table">
+    <tr>
+      <th>Timeframe</th>
+      <th>Use</th>
+      <th>Beginner?</th>
+    </tr>
+    <tr>
+      <td><strong>1D (Daily)</strong></td>
+      <td>Overall trend direction. Big Support/Resistance. Always check first.</td>
+      <td><span class="tag tag-g">✓ Yes</span></td>
+    </tr>
+    <tr>
+      <td><strong>4H</strong></td>
+      <td>Entry zone identify. Trend confirm. Most reliable for futures.</td>
+      <td><span class="tag tag-g">✓ Best</span></td>
+    </tr>
+    <tr>
+      <td><strong>1H</strong></td>
+      <td>Entry timing fine tune. Candle pattern confirm.</td>
+      <td><span class="tag tag-a">Okay</span></td>
+    </tr>
+    <tr>
+      <td><strong>15M / 5M</strong></td>
+      <td>Scalping only. Noise વધુ, signal ઓછો.</td>
+      <td><span class="tag tag-r">Avoid</span></td>
+    </tr>
+  </table>
+  <div class="ex" style="margin-top:10px">
+    Workflow: 1D → Trend check → 4H → Zone identify → 1H → Candle confirm → Entry
+  </div>
+</div>
+
+<!-- SECTION 5: CHART PATTERNS -->
+<div class="sec">
+  <h3>🔷 5. Important Chart Patterns</h3>
+  <div class="grid2">
+    <div class="mc">
+      <div class="tag tag-g">Bullish Pattern</div>
+      <div class="mc-title">Double Bottom (W shape)</div>
+      <div class="mc-sub">Price 2 times same support hit = strong reversal. Neckline break = Long entry.</div>
+    </div>
+    <div class="mc">
+      <div class="tag tag-r">Bearish Pattern</div>
+      <div class="mc-title">Double Top (M shape)</div>
+      <div class="mc-sub">Price 2 times same resistance hit = strong reversal. Neckline break = Short entry.</div>
+    </div>
+    <div class="mc">
+      <div class="tag tag-g">Bullish Pattern</div>
+      <div class="mc-title">Ascending Triangle</div>
+      <div class="mc-sub">Higher lows + flat resistance. Breakout ઉપર = Strong long signal.</div>
+    </div>
+    <div class="mc">
+      <div class="tag tag-r">Bearish Pattern</div>
+      <div class="mc-title">Descending Triangle</div>
+      <div class="mc-sub">Lower highs + flat support. Breakdown નીચે = Strong short signal.</div>
+    </div>
+    <div class="mc">
+      <div class="tag tag-p">Neutral</div>
+      <div class="mc-title">Head & Shoulders</div>
+      <div class="mc-sub">3 peaks, middle highest. Neckline break = trend reversal. Most reliable pattern.</div>
+    </div>
+    <div class="mc">
+      <div class="tag tag-b">Continuation</div>
+      <div class="mc-title">Flag / Pennant</div>
+      <div class="mc-sub">Strong move → consolidation → breakout same direction. Quick entry opportunity.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 6: CHECKLIST -->
+<div class="sec">
+  <h3>✅ Chart Read કરવાની Sequence</h3>
+  <div style="counter-reset:steps">
+    <div class="row-db">
+      <div class="ib ib-p" style="font-size:14px;font-weight:500">1</div>
+      <div><div class="rtitle">1D Chart — Trend direction (Up/Down/Sideways)</div><div class="rsub">EMA 20 vs EMA 50 — ક્યો ઉપર છે? Big support/resistance mark કરો.</div></div>
+    </div>
+    <div class="row-db">
+      <div class="ib ib-b" style="font-size:14px;font-weight:500">2</div>
+      <div><div class="rtitle">4H Chart — Entry zone identify</div><div class="rsub">Key zones mark કરો. Pattern identify કરો. EMA confirm.</div></div>
+    </div>
+    <div class="row-db">
+      <div class="ib ib-a" style="font-size:14px;font-weight:500">3</div>
+      <div><div class="rtitle">1H Chart — RSI + Candle confirm</div><div class="rsub">RSI level check. Candle pattern match. Volume check.</div></div>
+    </div>
+    <div class="row-db">
+      <div class="ib ib-g" style="font-size:14px;font-weight:500">4</div>
+      <div><div class="rtitle">Entry + SL + TP set</div><div class="rsub">SL: zone ની 1-2% outside. TP: next major zone. Ratio 1:2 minimum.</div></div>
+    </div>
+    <div class="row-db" style="margin-bottom:0">
+      <div class="ib ib-t" style="font-size:14px;font-weight:500">5</div>
+      <div><div class="rtitle">BTC alignment confirm</div><div class="rsub">Trade BTC ની direction સામે? = Skip. BTC same direction? = Execute.</div></div>
+    </div>
+  </div>
+</div>
+
+<div style="background:#EAF3DE;border-left:3px solid #639922;border-radius:0;padding:10px 14px;font-size:13px;color:#27500A;margin-bottom:1rem">
+  <strong>Beginner Tip:</strong> TradingView.com → BTC/USDT → 4H chart → EMA 20, EMA 50, RSI add કરો → Support/Resistance lines draw કરો → 30 days observe without trading. Pattern ખ્યાલ આવ્યા પછી Paper trade start.
+</div>
+<div style="height:0.5rem"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" crossorigin="anonymous"></script>
+</body>
+</html>
